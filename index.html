@@ -13,6 +13,7 @@
 body{margin:0;background:radial-gradient(ellipse at 80% 0,#40101d,transparent 38%),var(--bg);color:#f5f6fa;font-family:'Noto Sans Arabic',Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .login-card{width:min(430px,100%);padding:32px;background:linear-gradient(145deg,#202633,#10141c);border:1px solid #49303a;border-radius:24px;box-shadow:0 25px 80px #000b,0 0 35px #ed183022}
@@ -30,7 +31,7 @@ textarea{min-height:75px}
 .btn.danger{background:#64212b;box-shadow:none}
 .btn.small{font-size:11px;padding:7px 10px;margin:2px}
 .full{width:100%;margin-top:10px}
-.error{color:#ff8791;font-size:12px;text-align:center;margin-top:12px}
+.error{color:#ff8791;font-size:12px;text-align:center;margin-top:12px;white-space:pre-wrap}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:235px;flex-shrink:0;background:#0d1119;border-left:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column}
 .brand{font-size:23px;font-weight:900;text-align:center;direction:ltr}
@@ -70,12 +71,19 @@ th{color:#929eaf}
 </style>
 </head>
 <body>
+
 <section id="loginScreen" class="login">
  <div class="login-card">
   <div class="logo">KALAR <span>FLIX</span></div>
   <div class="sub">ADMIN CONTROL CENTER · DEADCODER</div>
-  <div class="field"><label>ئیمەیڵی بەڕێوەبەر</label><input id="email" type="email" placeholder="Admin email"></div>
-  <div class="field"><label>وشەی نهێنی</label><input id="password" type="password" placeholder="Password"></div>
+  <div class="field">
+   <label>ئیمەیڵی بەڕێوەبەر</label>
+   <input id="email" type="email" placeholder="Admin email" autocomplete="username">
+  </div>
+  <div class="field">
+   <label>وشەی نهێنی</label>
+   <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  </div>
   <button class="btn full" id="loginBtn">چوونەژوورەوە</button>
   <div id="loginError" class="error"></div>
  </div>
@@ -93,10 +101,14 @@ th{color:#929eaf}
   </div>
   <div class="side-foot">POWERED BY DEADCODER</div>
  </aside>
+
  <main class="main">
   <header class="topbar">
-   <div><h1 id="pageTitle">داشبۆرد</h1><p class="muted">ناوەندی کۆنترۆڵی KALAR FLIX</p></div>
-   <span class="pill">● بەڕێوەبەر</span>
+   <div>
+    <h1 id="pageTitle">داشبۆرد</h1>
+    <p class="muted">ناوەندی کۆنترۆڵی KALAR FLIX</p>
+   </div>
+   <button class="btn secondary small" id="logoutBtn">چوونەدەرەوە</button>
   </header>
 
   <section id="dashboardPage">
@@ -106,7 +118,10 @@ th{color:#929eaf}
     <div class="stat"><small>فیلمی چالاک</small><strong id="activeMovies">—</strong></div>
     <div class="stat"><small>هەژماری چالاک</small><strong id="activeUsers">—</strong></div>
    </div>
-   <div class="panel"><h2>بەخێربێیت بۆ KALAR FLIX ADMIN</h2><p class="muted">هەژمارەکان و کتێبخانەی فیلمەکان لەم داشبۆردە بەڕێوەببە.</p></div>
+   <div class="panel">
+    <h2>بەخێربێیت بۆ KALAR FLIX ADMIN</h2>
+    <p class="muted">هەژمارەکان و کتێبخانەی فیلمەکان لەم داشبۆردە بەڕێوەببە.</p>
+   </div>
   </section>
 
   <section id="usersPage" class="hidden">
@@ -117,15 +132,30 @@ th{color:#929eaf}
      <div class="field"><label>ناوی بەکارهێنەر</label><input id="newUsername" placeholder="username"></div>
      <div class="field"><label>وشەی نهێنی</label><input id="newUserPassword" type="password"></div>
      <div class="field"><label>بەرواری بەسەرچوون</label><input id="newUserExpiry" type="date"></div>
-     <div class="field"><label>دۆخ</label><select id="newUserActive"><option value="true">چالاک</option><option value="false">ناچالاک</option></select></div>
+     <div class="field">
+      <label>دۆخ</label>
+      <select id="newUserActive">
+       <option value="true">چالاک</option>
+       <option value="false">ناچالاک</option>
+      </select>
+     </div>
     </div>
     <button class="btn" id="createUserBtn">＋ زیادکردنی هەژمار</button>
     <p id="userMessage" class="muted"></p>
    </div>
+
    <div class="panel">
-    <div class="panel-head"><h2>لیستی بەکارهێنەران</h2><button class="btn secondary small" id="refreshUsers">نوێکردنەوە</button></div>
+    <div class="panel-head">
+     <h2>لیستی بەکارهێنەران</h2>
+     <button class="btn secondary small" id="refreshUsers">نوێکردنەوە</button>
+    </div>
     <div class="toolbar"><input id="userSearch" placeholder="گەڕان بە ناو..."></div>
-    <div class="table-wrap"><table><thead><tr><th>ناو</th><th>دۆخ</th><th>بەسەرچوون</th><th>بەرواری دروستکردن</th><th>کردار</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>ناو</th><th>دۆخ</th><th>بەسەرچوون</th><th>بەرواری دروستکردن</th><th>کردار</th></tr></thead>
+      <tbody id="usersTable"></tbody>
+     </table>
+    </div>
    </div>
   </section>
 
@@ -140,16 +170,31 @@ th{color:#929eaf}
      <div class="field"><label>لینکی پۆستەر</label><input id="moviePoster" type="url"></div>
      <div class="field wide"><label>لینکی ڤیدیۆ</label><input id="movieVideo" type="url"></div>
      <div class="field wide"><label>پوختە</label><textarea id="movieDescription"></textarea></div>
-     <div class="field"><label>دۆخ</label><select id="movieActive"><option value="true">چالاک</option><option value="false">ناچالاک</option></select></div>
+     <div class="field">
+      <label>دۆخ</label>
+      <select id="movieActive">
+       <option value="true">چالاک</option>
+       <option value="false">ناچالاک</option>
+      </select>
+     </div>
     </div>
     <button class="btn" id="saveMovieBtn">＋ پاشەکەوتکردنی فیلم</button>
     <button class="btn secondary hidden" id="cancelEditBtn">پاشگەزبوونەوە</button>
     <p id="movieMessage" class="muted"></p>
    </div>
+
    <div class="panel">
-    <div class="panel-head"><h2>کتێبخانەی فیلمەکان</h2><button class="btn secondary small" id="refreshMovies">نوێکردنەوە</button></div>
+    <div class="panel-head">
+     <h2>کتێبخانەی فیلمەکان</h2>
+     <button class="btn secondary small" id="refreshMovies">نوێکردنەوە</button>
+    </div>
     <div class="toolbar"><input id="movieSearch" placeholder="گەڕان بە ناوی فیلم..."></div>
-    <div class="table-wrap"><table><thead><tr><th>پۆستەر</th><th>ناو</th><th>جۆر</th><th>ساڵ</th><th>دۆخ</th><th>کردار</th></tr></thead><tbody id="moviesTable"></tbody></table></div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>پۆستەر</th><th>ناو</th><th>جۆر</th><th>ساڵ</th><th>دۆخ</th><th>کردار</th></tr></thead>
+      <tbody id="moviesTable"></tbody>
+     </table>
+    </div>
    </div>
   </section>
  </main>
@@ -158,11 +203,19 @@ th{color:#929eaf}
 <script>
 const SUPABASE_URL="https://ynygmmewrvfhnrzhiihn.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_7KuCWFW7akAtrJFAaQX-0Q_FQgzeIJy";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let users=[],movies=[];
+
+let users=[];
+let movies=[];
+
 const $=id=>document.getElementById(id);
 const say=(id,t)=>$(id).textContent=t;
-const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
 const date=v=>v?new Date(v).toLocaleDateString():"بێ بەروار";
 
 async function token(){
@@ -170,128 +223,383 @@ async function token(){
  if(!session)throw Error("دووبارە بچۆ ژوورەوە");
  return session.access_token;
 }
+
 async function adminCall(action,extra={}){
  const r=await fetch(SUPABASE_URL+"/functions/v1/admin-users",{
   method:"POST",
-  headers:{"Content-Type":"application/json","Authorization":"Bearer "+await token(),"apikey":SUPABASE_ANON_KEY},
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+await token(),
+   "apikey":SUPABASE_ANON_KEY
+  },
   body:JSON.stringify({action,...extra})
  });
- const d=await r.json();
- if(!r.ok)throw Error(d.error||"هەڵەیەک ڕوویدا");
+
+ let d={};
+ try{d=await r.json();}catch(e){}
+
+ if(!r.ok)throw Error(d.error||"هەڵەیەک لە سێرڤەر ڕوویدا");
  return d;
 }
 
+/* LOGIN - چاککراوە */
 $("loginBtn").onclick=async()=>{
+ const btn=$("loginBtn");
+ btn.disabled=true;
  say("loginError","چاوەڕێ بکە...");
- const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){say("loginError",error.message);return;}
- const {data:{user}}=await db.auth.getUser();
- const {data:p,error:e}=await db.from("profiles").select("role,is_active").eq("id",user.id).single();
- if(e||!p||p.role!=="admin"||!p.is_active){
-  await db.auth.signOut();say("loginError","مۆڵەتی بەڕێوەبەریت نییە.");return;
- }
- $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
- await loadAll();
-};
-$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
 
-async function loadAll(){await Promise.all([loadUsers(),loadMovies()]);stats();}
+ try{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email||!password){
+   throw Error("تکایە ئیمەیڵ و وشەی نهێنی پڕ بکەرەوە.");
+  }
+
+  const {data:loginData,error:loginError}=
+   await db.auth.signInWithPassword({email,password});
+
+  if(loginError){
+   throw Error("هەڵەی چوونەژوورەوە: "+loginError.message);
+  }
+
+  if(!loginData.user){
+   throw Error("ئەکاونتەکە نەدۆزرایەوە.");
+  }
+
+  const {data:p,error:profileError}=await db
+   .from("profiles")
+   .select("role,is_active")
+   .eq("id",loginData.user.id)
+   .maybeSingle();
+
+  if(profileError){
+   throw Error("هەڵەی خوێندنەوەی profiles: "+profileError.message);
+  }
+
+  if(!p){
+   throw Error("پرۆفایلی ئەم ئەکاونتە لە profiles نییە.");
+  }
+
+  if(p.role!=="admin"){
+   throw Error("ڕۆڵی ئەکاونتەکە admin نییە.");
+  }
+
+  if(p.is_active!==true){
+   throw Error("ئەکاونتەکە ناچالاکە.");
+  }
+
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  say("loginError","");
+
+  await loadAll();
+
+ }catch(e){
+  say("loginError",e.message||"هەڵەیەکی نەناسراو ڕوویدا.");
+  await db.auth.signOut();
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+$("password").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("loginBtn").click();
+});
+
+/* LOGOUT */
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ $("app").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
+ $("password").value="";
+};
+
+/* DATA */
+async function loadAll(){
+ await Promise.all([loadUsers(),loadMovies()]);
+ stats();
+}
+
 async function loadUsers(){
- try{const d=await adminCall("list");users=d.users||[];renderUsers();}
- catch(e){say("userMessage",e.message);}
+ try{
+  const d=await adminCall("list");
+  users=d.users||[];
+  renderUsers();
+  stats();
+ }catch(e){
+  say("userMessage",e.message);
+ }
 }
+
 async function loadMovies(){
- const {data,error}=await db.from("movies").select("*").order("created_at",{ascending:false});
- if(error){say("movieMessage",error.message);return;}
- movies=data||[];renderMovies();stats();
+ const {data,error}=await db
+  .from("movies")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  say("movieMessage",error.message);
+  return;
+ }
+
+ movies=data||[];
+ renderMovies();
+ stats();
 }
+
 function stats(){
- $("userCount").textContent=users.length;$("movieCount").textContent=movies.length;
+ $("userCount").textContent=users.length;
+ $("movieCount").textContent=movies.length;
  $("activeUsers").textContent=users.filter(x=>x.is_active).length;
  $("activeMovies").textContent=movies.filter(x=>x.is_active).length;
 }
+
+/* USERS */
 function renderUsers(){
  const q=$("userSearch").value.toLowerCase();
  const a=users.filter(u=>(u.username||"").toLowerCase().includes(q));
- $("usersTable").innerHTML=a.map(u=>`<tr><td>${safe(u.username)}</td><td><span class="status ${u.is_active?"":"off"}">${u.is_active?"چالاک":"ناچالاک"}</span></td><td>${date(u.expires_at)}</td><td>${date(u.created_at)}</td><td><div class="actions"><button class="btn secondary small" onclick="toggleUser('${u.id}',${!u.is_active})">${u.is_active?"ناچالاک":"چالاک"}</button><button class="btn secondary small" onclick="expiryUser('${u.id}')">بەروار</button><button class="btn danger small" onclick="deleteUser('${u.id}')">سڕینەوە</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty">هیچ هەژمارێک نییە</td></tr>';
+
+ $("usersTable").innerHTML=a.map(u=>`
+ <tr>
+  <td>${safe(u.username)}</td>
+  <td><span class="status ${u.is_active?"":"off"}">${u.is_active?"چالاک":"ناچالاک"}</span></td>
+  <td>${date(u.expires_at)}</td>
+  <td>${date(u.created_at)}</td>
+  <td>
+   <div class="actions">
+    <button class="btn secondary small" onclick="toggleUser('${u.id}',${!u.is_active})">${u.is_active?"ناچالاک":"چالاک"}</button>
+    <button class="btn secondary small" onclick="expiryUser('${u.id}')">بەروار</button>
+    <button class="btn danger small" onclick="deleteUser('${u.id}')">سڕینەوە</button>
+   </div>
+  </td>
+ </tr>`).join("")||'<tr><td colspan="5" class="empty">هیچ هەژمارێک نییە</td></tr>';
 }
+
 $("createUserBtn").onclick=async()=>{
- const username=$("newUsername").value.trim(),password=$("newUserPassword").value;
- if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)){say("userMessage","ناوی بەکارهێنەر ٣ تا ٣٠ پیت و ژمارە بێت.");return;}
- if(password.length<8){say("userMessage","وشەی نهێنی لانیکەم ٨ پیت بێت.");return;}
- $("createUserBtn").disabled=true;say("userMessage","چاوەڕێ بکە...");
+ const username=$("newUsername").value.trim();
+ const password=$("newUserPassword").value;
+
+ if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)){
+  say("userMessage","ناوی بەکارهێنەر ٣ تا ٣٠ پیت و ژمارە بێت.");
+  return;
+ }
+
+ if(password.length<8){
+  say("userMessage","وشەی نهێنی لانیکەم ٨ پیت بێت.");
+  return;
+ }
+
+ const btn=$("createUserBtn");
+ btn.disabled=true;
+ say("userMessage","چاوەڕێ بکە...");
+
  try{
-  await adminCall("create",{username,password,expires_at:$("newUserExpiry").value||null,is_active:$("newUserActive").value==="true"});
-  say("userMessage","هەژمارەکە دروست کرا.");$("newUsername").value="";$("newUserPassword").value="";$("newUserExpiry").value="";
+  await adminCall("create",{
+   username,
+   password,
+   expires_at:$("newUserExpiry").value||null,
+   is_active:$("newUserActive").value==="true"
+  });
+
+  say("userMessage","هەژمارەکە دروست کرا.");
+  $("newUsername").value="";
+  $("newUserPassword").value="";
+  $("newUserExpiry").value="";
   await loadUsers();
- }catch(e){say("userMessage",e.message);}
- $("createUserBtn").disabled=false;
+
+ }catch(e){
+  say("userMessage",e.message);
+ }finally{
+  btn.disabled=false;
+ }
 };
+
 window.toggleUser=async(id,is_active)=>{
  if(!confirm("دڵنیایت؟"))return;
- try{await adminCall("status",{id,is_active});await loadUsers();}
- catch(e){alert(e.message);}
+ try{
+  await adminCall("status",{id,is_active});
+  await loadUsers();
+ }catch(e){
+  alert(e.message);
+ }
 };
+
 window.expiryUser=async id=>{
  const u=users.find(x=>x.id===id);
- const v=prompt("بەرواری نوێ YYYY-MM-DD، بەتاڵ بۆ بێ بەروار:",u?.expires_at?.slice(0,10)||"");
+ const v=prompt(
+  "بەرواری نوێ YYYY-MM-DD، بەتاڵ بۆ بێ بەروار:",
+  u?.expires_at?.slice(0,10)||""
+ );
  if(v===null)return;
- try{await adminCall("expiry",{id,expires_at:v||null});await loadUsers();}
- catch(e){alert(e.message);}
+
+ if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){
+  alert("تکایە بەروار بە شێوەی YYYY-MM-DD بنووسە.");
+  return;
+ }
+
+ try{
+  await adminCall("expiry",{id,expires_at:v||null});
+  await loadUsers();
+ }catch(e){
+  alert(e.message);
+ }
 };
+
 window.deleteUser=async id=>{
  if(!confirm("هەژمارەکە بە تەواوی بسڕدرێتەوە؟"))return;
- try{await adminCall("delete",{id});await loadUsers();}
- catch(e){alert(e.message);}
+ try{
+  await adminCall("delete",{id});
+  await loadUsers();
+ }catch(e){
+  alert(e.message);
+ }
 };
-$("userSearch").oninput=renderUsers;$("refreshUsers").onclick=loadUsers;
 
+$("userSearch").oninput=renderUsers;
+$("refreshUsers").onclick=loadUsers;
+
+/* MOVIES */
 function renderMovies(){
  const q=$("movieSearch").value.toLowerCase();
  const a=movies.filter(m=>(m.title||"").toLowerCase().includes(q));
- $("moviesTable").innerHTML=a.map(m=>`<tr><td><img class="poster" src="${safe(m.poster_url||"")}" onerror="this.style.display='none'"></td><td>${safe(m.title)}</td><td>${safe(m.genre)}</td><td>${safe(m.release_year)}</td><td><span class="status ${m.is_active?"":"off"}">${m.is_active?"چالاک":"ناچالاک"}</span></td><td><div class="actions"><button class="btn secondary small" onclick="editMovie('${m.id}')">دەستکاری</button><button class="btn secondary small" onclick="toggleMovie('${m.id}',${!m.is_active})">${m.is_active?"ناچالاک":"چالاک"}</button><button class="btn danger small" onclick="deleteMovie('${m.id}')">سڕینەوە</button></div></td></tr>`).join("")||'<tr><td colspan="6" class="empty">هیچ فیلمێک نییە</td></tr>';
+
+ $("moviesTable").innerHTML=a.map(m=>`
+ <tr>
+  <td><img class="poster" src="${safe(m.poster_url||"")}" onerror="this.style.display='none'"></td>
+  <td>${safe(m.title)}</td>
+  <td>${safe(m.genre)}</td>
+  <td>${safe(m.release_year)}</td>
+  <td><span class="status ${m.is_active?"":"off"}">${m.is_active?"چالاک":"ناچالاک"}</span></td>
+  <td>
+   <div class="actions">
+    <button class="btn secondary small" onclick="editMovie('${m.id}')">دەستکاری</button>
+    <button class="btn secondary small" onclick="toggleMovie('${m.id}',${!m.is_active})">${m.is_active?"ناچالاک":"چالاک"}</button>
+    <button class="btn danger small" onclick="deleteMovie('${m.id}')">سڕینەوە</button>
+   </div>
+  </td>
+ </tr>`).join("")||'<tr><td colspan="6" class="empty">هیچ فیلمێک نییە</td></tr>';
 }
+
 $("saveMovieBtn").onclick=async()=>{
- const id=$("movieId").value,title=$("movieTitle").value.trim();
- if(!title){say("movieMessage","ناوی فیلم پێویستە.");return;}
- const movie={title,genre:$("movieGenre").value.trim(),release_year:$("movieYear").value?Number($("movieYear").value):null,poster_url:$("moviePoster").value.trim()||null,video_url:$("movieVideo").value.trim()||null,description:$("movieDescription").value.trim()||null,is_active:$("movieActive").value==="true"};
- $("saveMovieBtn").disabled=true;
- const result=id?await db.from("movies").update(movie).eq("id",id):await db.from("movies").insert(movie);
- $("saveMovieBtn").disabled=false;
- if(result.error){say("movieMessage",result.error.message);return;}
- say("movieMessage","فیلمەکە پاشەکەوت کرا.");resetMovie();await loadMovies();
+ const id=$("movieId").value;
+ const title=$("movieTitle").value.trim();
+
+ if(!title){
+  say("movieMessage","ناوی فیلم پێویستە.");
+  return;
+ }
+
+ const movie={
+  title,
+  genre:$("movieGenre").value.trim(),
+  release_year:$("movieYear").value?Number($("movieYear").value):null,
+  poster_url:$("moviePoster").value.trim()||null,
+  video_url:$("movieVideo").value.trim()||null,
+  description:$("movieDescription").value.trim()||null,
+  is_active:$("movieActive").value==="true"
+ };
+
+ const btn=$("saveMovieBtn");
+ btn.disabled=true;
+ say("movieMessage","چاوەڕێ بکە...");
+
+ try{
+  const result=id
+   ?await db.from("movies").update(movie).eq("id",id)
+   :await db.from("movies").insert(movie);
+
+  if(result.error)throw result.error;
+
+  say("movieMessage","فیلمەکە پاشەکەوت کرا.");
+  resetMovie();
+  await loadMovies();
+
+ }catch(e){
+  say("movieMessage",e.message||"هەڵە لە پاشەکەوتکردنی فیلم.");
+ }finally{
+  btn.disabled=false;
+ }
 };
+
 window.editMovie=id=>{
- const m=movies.find(x=>x.id===id);if(!m)return;
- $("movieId").value=m.id;$("movieTitle").value=m.title||"";$("movieGenre").value=m.genre||"";
- $("movieYear").value=m.release_year||"";$("moviePoster").value=m.poster_url||"";
- $("movieVideo").value=m.video_url||"";$("movieDescription").value=m.description||"";
- $("movieActive").value=String(m.is_active);$("movieFormTitle").textContent="دەستکاریکردنی فیلم";
- $("saveMovieBtn").textContent="پاشەکەوتکردنی گۆڕانکاری";$("cancelEditBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+ const m=movies.find(x=>x.id===id);
+ if(!m)return;
+
+ $("movieId").value=m.id;
+ $("movieTitle").value=m.title||"";
+ $("movieGenre").value=m.genre||"";
+ $("movieYear").value=m.release_year||"";
+ $("moviePoster").value=m.poster_url||"";
+ $("movieVideo").value=m.video_url||"";
+ $("movieDescription").value=m.description||"";
+ $("movieActive").value=String(m.is_active);
+
+ $("movieFormTitle").textContent="دەستکاریکردنی فیلم";
+ $("saveMovieBtn").textContent="پاشەکەوتکردنی گۆڕانکاری";
+ $("cancelEditBtn").classList.remove("hidden");
+
+ window.scrollTo({top:0,behavior:"smooth"});
 };
+
 function resetMovie(){
- ["movieId","movieTitle","movieGenre","movieYear","moviePoster","movieVideo","movieDescription"].forEach(x=>$(x).value="");
- $("movieActive").value="true";$("movieFormTitle").textContent="زیادکردنی فیلم";
- $("saveMovieBtn").textContent="＋ پاشەکەوتکردنی فیلم";$("cancelEditBtn").classList.add("hidden");
+ [
+  "movieId","movieTitle","movieGenre","movieYear",
+  "moviePoster","movieVideo","movieDescription"
+ ].forEach(x=>$(x).value="");
+
+ $("movieActive").value="true";
+ $("movieFormTitle").textContent="زیادکردنی فیلم";
+ $("saveMovieBtn").textContent="＋ پاشەکەوتکردنی فیلم";
+ $("cancelEditBtn").classList.add("hidden");
 }
+
 $("cancelEditBtn").onclick=resetMovie;
+
 window.toggleMovie=async(id,is_active)=>{
  const {error}=await db.from("movies").update({is_active}).eq("id",id);
- if(error)alert(error.message);else await loadMovies();
+ if(error)alert(error.message);
+ else await loadMovies();
 };
+
 window.deleteMovie=async id=>{
  if(!confirm("دڵنیایت لە سڕینەوەی فیلم؟"))return;
- const {error}=await db.from("movies").delete().eq("id",id);
- if(error)alert(error.message);else await loadMovies();
-};
-$("movieSearch").oninput=renderMovies;$("refreshMovies").onclick=loadMovies;
 
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));b.classList.add("active");
- ["dashboard","users","movies"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==b.dataset.page));
- $("pageTitle").textContent={dashboard:"داشبۆرد",users:"بەڕێوەبردنی بەکارهێنەران",movies:"بەڕێوەبردنی فیلمەکان"}[b.dataset.page];
+ const {error}=await db.from("movies").delete().eq("id",id);
+
+ if(error)alert(error.message);
+ else await loadMovies();
+};
+
+$("movieSearch").oninput=renderMovies;
+$("refreshMovies").onclick=loadMovies;
+
+/* NAVIGATION */
+document.querySelectorAll(".nav").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+
+  ["dashboard","users","movies"].forEach(p=>{
+   $(p+"Page").classList.toggle("hidden",p!==b.dataset.page);
+  });
+
+  $("pageTitle").textContent={
+   dashboard:"داشبۆرد",
+   users:"بەڕێوەبردنی بەکارهێنەران",
+   movies:"بەڕێوەبردنی فیلمەکان"
+  }[b.dataset.page];
+ };
 });
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")location.reload();});
+
+/* AUTH STATE - بەبێ ڕیفرێشکردنی پەڕە */
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_OUT"){
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("password").value="";
+ }
+});
 </script>
 </body>
 </html>
